@@ -394,6 +394,33 @@
 .site[data-tex] .shelf,.site[data-edge] .shelf{isolation:isolate}
 .site[data-tex] .shelf::before,.site[data-edge] .shelf::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--pt);opacity:var(--po)}
 
+/* ---------- 7. header button ---------- */
+.site[data-btn] .bar .pill{position:relative;isolation:isolate;background:none;border-radius:0;padding:0 27px 0 23px;gap:9px;transition:transform .3s var(--spring),color .25s}
+.site[data-btn] .bar .pill:hover{background:none;transform:scale(1.03)}
+.site[data-btn] .bar .pill:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.bar .pill .hm{position:absolute;left:0;top:0;z-index:-1;overflow:visible;pointer-events:none}
+.bar .pill .bi{width:17px;height:17px;flex:none;margin-top:-1px;overflow:visible}
+.bar .pill .p1{animation:hmPaint .7s .25s both cubic-bezier(.6,.05,.3,1)}
+.bar .pill .p2{clip-path:inset(-20% 105% -20% -10%);transition:clip-path .45s cubic-bezier(.6,.05,.3,1)}
+.bar .pill .bl{animation:hmInk .35s .6s both}
+.bar .pill .bi{animation:hmLand .55s .75s both cubic-bezier(.3,1.3,.5,1)}
+@media (hover:hover){.bar .pill:hover .p2{clip-path:inset(-20% -10% -20% -10%)}
+  .site[data-btn=A] .bar .pill:hover .bi,.site[data-btn=C] .bar .pill:hover .bi{animation:hmFly .7s both cubic-bezier(.5,0,.3,1)}
+  .site[data-btn=B] .bar .pill:hover .bi{animation:hmTilt .5s both var(--spring)}}
+.bar .pill:active .p2{clip-path:inset(-20% -10% -20% -10%)}
+.bar .pill.fly .bi{animation:hmFly .7s both cubic-bezier(.5,0,.3,1)}
+.site[data-btn=C] .bar .pill{color:var(--ink);padding:0 20px 0 21px}
+.site[data-btn=C] .bar .pill .bi{color:var(--terra);transition:color .25s}
+.site[data-btn=C] .bar .pill:active{color:#fff}.site[data-btn=C] .bar .pill:active .bi{color:#fff}
+@media (hover:hover){.site[data-btn=C] .bar .pill:hover{color:#fff}.site[data-btn=C] .bar .pill:hover .bi{color:#fff}}
+@keyframes hmPaint{from{clip-path:inset(-20% 105% -20% -10%)}to{clip-path:inset(-20% -10% -20% -10%)}}
+@keyframes hmInk{from{opacity:0}to{opacity:1}}
+@keyframes hmLand{from{opacity:0;transform:translate(-11px,9px) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes hmFly{0%{transform:none;opacity:1}42%{transform:translate(15px,-13px) rotate(6deg);opacity:0}43%{transform:translate(-12px,10px) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes hmTilt{0%{transform:none}45%{transform:translateY(-2.5px) rotate(-9deg)}100%{transform:none}}
+@media (max-width:860px){.site[data-btn] .bar .pill{height:44px;padding:0 21px 0 17px;gap:8px}.site[data-btn=C] .bar .pill{padding:0 15px 0 16px}.bar .pill .bi{width:16px;height:16px}}
+@media (prefers-reduced-motion:reduce){.bar .pill .p1,.bar .pill .bl,.bar .pill .bi,.bar .pill.fly .bi,.site[data-btn] .bar .pill:hover .bi{animation:none}.bar .pill .p2{transition:none}}
+
 /* ---------- 3. filter chips ---------- */
 .site[data-chip] .filt{gap:10px;align-items:center}
 .site[data-chip] .filt button{position:relative;isolation:isolate;height:44px;padding:0 18px;border:0;border-radius:0;background:none;font-size:14.5px;gap:9px;transition:color .2s,transform .3s var(--spring)}
@@ -838,16 +865,17 @@ var OPT={
   chip:[['','Live'],['A','A Paint swatch'],['B','B Paint chip'],['C','C Taped slip'],['D','D Pencil loop']],
   rule:[['','Live'],['A','A Ink line'],['B','B Pencil'],['C','C Dry brush']],
   edge:[['','Live'],['A','A Deckle, one sheet'],['B','B Torn, two sheets'],['C','C Stacked sheets']],
-  line:[['','Live'],['M','A Marker']]
+  line:[['','Live'],['M','A Marker']],
+  btn:[['','Live'],['A','A Painted, Say hello'],['B','B Painted, Contact'],['C','C Pencil loop']]
 };
-var LAB={script:'1 Script',tex:'2 Paper',chip:'3 Chips',rule:'4 Rules',edge:'4 Edges',line:'6 Line'};
+var LAB={script:'1 Script',tex:'2 Paper',chip:'3 Chips',rule:'4 Rules',edge:'4 Edges',line:'6 Line',btn:'7 Button'};
 var DIR={
   '':{name:'Live',set:{script:'',tex:'',chip:'',rule:'',edge:'',line:''}},
   A:{name:'A Quiet',set:{script:'C',tex:'1',chip:'D',rule:'B',edge:'A',line:''}},
   B:{name:'B Long sheet',set:{script:'B',tex:'2',chip:'A',rule:'A',edge:'B',line:'M'}},
   C:{name:'C Studio wall',set:{script:'A',tex:'3',chip:'C',rule:'C',edge:'C',line:'M'}}
 };
-var ST={script:'',tex:'',chip:'',rule:'',edge:'',line:''},UI=true;
+var ST={script:'',tex:'',chip:'',rule:'',edge:'',line:'',btn:''},UI=true;
 function readHash(){var h=location.hash.replace(/^#/,''),o={};h.split('&').forEach(function(p){var kv=p.split('=');if(kv[0])o[kv[0]]=decodeURIComponent(kv[1]||'')});
   if(o.d!==undefined&&DIR[o.d]){var s=DIR[o.d].set,k;for(k in s)ST[k]=s[k]}
   for(var k2 in ST)if(o[k2]!==undefined)ST[k2]=o[k2];
@@ -951,6 +979,23 @@ function buildChips(){var k=ST.chip;$$('.filt button',site).forEach(function(b,i
     g='<g class="on"><path d="'+fill+'" fill="#171717"/></g><g>'+pc(a,.72,1.05,seed)+'</g><g class="hv">'+pc(b2,.7,1,seed+4)+'</g><g class="on">'+pc(b2,.8,1,seed+4)+'</g><g class="fo">'+ring('#C8693F',2,-2.5)+'</g>'}
   svg.innerHTML=g;b.insertBefore(svg,b.firstChild)})}
 
+/* ---------- 7 header button ---------- */
+/* the one call to action in the bar: a stroke of terracotta paint that goes on when the page opens, with a small drawn icon.
+   A keeps "Say hello" (the nav already says Contact), B says "Contact" with an envelope, C is a quiet pencil loop that fills on hover */
+var ICO={plane:'<path d="M21.3 2.8L2.7 10.3Q6.2 12.2 9.8 13.6Q11.4 17.5 13.4 21.2Q17.5 12.2 21.3 2.8Z"/><path d="M9.8 13.6Q15.2 8.4 20.9 3.2"/>',
+  env:'<path d="M3.1 6.4Q12 5.7 20.9 6.2Q21.4 12 21 18.1Q12 18.7 3.2 18.2Q2.7 12.2 3.1 6.4Z"/><path d="M3.4 6.9Q7.9 10.6 12.1 13.3Q16.4 10.5 20.7 6.7"/>'};
+function buildBtn(){var b=site.querySelector('.bar .pill');if(!b)return;var k=ST.btn;
+  if(!k){if(b._hm){b.textContent='Say hello';b._hm='';b._w=0}return}
+  if(b._hm!==k){b.innerHTML='<span class="bl">'+(k==='B'?'Contact':'Say hello')+'</span><svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO[k==='B'?'env':'plane']+'</svg>';b._hm=k;b._w=0;
+    if(!b._fly){b._fly=1;b.addEventListener('click',function(){b.classList.remove('fly');void b.offsetWidth;b.classList.add('fly');setTimeout(function(){b.classList.remove('fly')},750)})}}
+  var w=b.offsetWidth,h=b.offsetHeight;if(b._w===w+'x'+h)return;b._w=w+'x'+h;$$('.hm',b).forEach(function(e){b.removeChild(e)});
+  var seed=4107,bh=h-8,o1={lanes:23,tail:Math.min(17,w*.12),rag:5,dry:.42,wob:1.2,shear:-5,run:w*1.6,fat:2,core:.97,min:22},
+    mk2=function(cls,g){var v=document.createElementNS(NS,'svg');v.setAttribute('class','hm '+cls);v.setAttribute('width',w);v.setAttribute('height',h);v.setAttribute('aria-hidden','true');v.style.width=w+'px';v.style.height=h+'px';v.innerHTML=g;b.insertBefore(v,b.firstChild)},
+    paint=function(c,s){return '<g transform="translate(2,4)" style="color:'+c+'">'+brush(w-3,bh,s,o1)+'</g>'};
+  if(k==='C'){var pc=function(d,op,sw,s){return '<path d="'+d+'" fill="none" stroke="#2f2d2a" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+dashes(R(s),14)+'" opacity="'+op+'"/>'};
+    mk2('p1',pc(curve(loopPts(w,h,seed,3.5,1.3,.06),false),.78,1.15,seed)+pc(curve(loopPts(w,h,seed+9,4.6,1.7,.045),false),.5,1,seed+4));mk2('p2',paint('#C8693F',seed+2))}
+  else{mk2('p2',paint('#B2552D',seed+3));mk2('p1',paint('#C8693F',seed))}}
+
 /* ---------- 4b paper edges ---------- */
 function clearEdges(){$$('.hme').forEach(function(e){e.remove()})}
 /* host: the section the strip sits in; at: 'top' (strip hangs from the host's top edge) or 'above' (strip rises above it);
@@ -996,10 +1041,10 @@ function buildLine(){var svg=site.querySelector('#way'),ink=svg&&svg.querySelect
 window.__hmLine=buildLine;
 
 /* ---------- apply ---------- */
-function apply(){['script','tex','chip','rule','edge','line'].forEach(function(k){if(ST[k])site.dataset[k]=ST[k];else delete site.dataset[k]});
-  buildChips();buildRules();buildEdges();buildLine();syncUI();writeHash();noteA()}
+function apply(){['script','tex','chip','rule','edge','line','btn'].forEach(function(k){if(ST[k])site.dataset[k]=ST[k];else delete site.dataset[k]});
+  buildChips();buildBtn();buildRules();buildEdges();buildLine();syncUI();writeHash();noteA()}
 var rsT=0,lastW=0;
-addEventListener('resize',function(){if(innerWidth===lastW)return;lastW=innerWidth;clearTimeout(rsT);rsT=setTimeout(function(){buildChips();buildRules();buildEdges()},120)});
+addEventListener('resize',function(){if(innerWidth===lastW)return;lastW=innerWidth;clearTimeout(rsT);rsT=setTimeout(function(){buildChips();buildBtn();buildRules();buildEdges()},120)});
 /* the filter rebuilds nothing, but fonts landing late change every width */
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(apply,30)});
 addEventListener('load',function(){setTimeout(apply,60)});
@@ -1019,12 +1064,12 @@ var code=mk('span',{'class':'code'}),inner=mk('div',{'class':'box'}),rowD=mk('di
     try{navigator.clipboard.writeText(t).then(done,sel)}catch(e){sel()}});
   pk.appendChild(pl);pk.appendChild(code);pk.appendChild(cp);
   inner.appendChild(top);inner.appendChild(mix);inner.appendChild(pk);inner.appendChild(note);box.appendChild(inner)})();
-function picks(){var d=dirOf(),c={script:ST.script?'1'+ST.script:'',tex:ST.tex?'2'+'ABC'[ST.tex-1]:'',chip:ST.chip?'3'+ST.chip:'',rule:ST.rule?'4'+ST.rule:'',edge:ST.edge?'4'+{A:'D',B:'E',C:'F'}[ST.edge]:'',line:ST.line?'6A':''},a=[];
+function picks(){var d=dirOf(),c={script:ST.script?'1'+ST.script:'',tex:ST.tex?'2'+'ABC'[ST.tex-1]:'',chip:ST.chip?'3'+ST.chip:'',rule:ST.rule?'4'+ST.rule:'',edge:ST.edge?'4'+{A:'D',B:'E',C:'F'}[ST.edge]:'',line:ST.line?'6A':'',btn:ST.btn?'7'+ST.btn:''},a=[];
   for(var k in c)if(c[k])a.push(c[k]);
-  if(d==='')return 'Live, no hand-made layer';return (d?'Direction '+d+': ':'Mix: ')+(a.join(' ')||'nothing on')}
+  if(d===''&&!ST.btn)return 'Live, no hand-made layer';if(d==='')d=null;return (d?'Direction '+d+': ':'Mix: ')+(a.join(' ')||'nothing on')}
 function syncUI(){var d=dirOf();code.textContent=picks();$$('button[data-d]',box).forEach(function(b){b.setAttribute('aria-pressed',b.dataset.d===d)});$$('button[data-k]',box).forEach(function(b){b.setAttribute('aria-pressed',ST[b.dataset.k]===b.dataset.v)});box.classList.toggle('hide',!UI)}
 function noteA(){var miss=ST.script==='A'&&document.fonts&&!document.fonts.check('40px "Imogen Agnes Local"');note.classList.toggle('on',!!miss);if(miss)note.textContent='Imogen Agnes only shows on a computer that has the font installed. Here you are seeing Kolker Brush in its place; the stills show the real thing.'}
-readHash();if(!location.hash){var s0=DIR.B.set;for(var k0 in s0)ST[k0]=s0[k0]}document.body.appendChild(box);if(location.hash.indexOf('script=')>-1||location.hash.indexOf('tex=')>-1)box.classList.add('open');apply();
+readHash();if(!location.hash){var s0={script:'B',tex:'2',chip:'D',rule:'B',edge:'B',line:'M',btn:'A'};for(var k0 in s0)ST[k0]=s0[k0]}document.body.appendChild(box);if(location.hash.indexOf('script=')>-1||location.hash.indexOf('tex=')>-1)box.classList.add('open');apply();
 window.__hm={state:ST,apply:apply,set:function(o){for(var k in o)ST[k]=o[k];apply()}};
 })();
 
