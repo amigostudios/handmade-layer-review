@@ -1245,7 +1245,7 @@ function picks(){var d=dirOf(),c={script:ST.script?'1'+ST.script:'',tex:ST.tex?'
   if(d===''&&!ST.btn&&!ST.ava)return 'Live, no hand-made layer';if(d==='')d=null;return (d?'Direction '+d+': ':'Mix: ')+(a.join(' ')||'nothing on')}
 function syncUI(){var d=dirOf();code.textContent=picks();$$('button[data-d]',box).forEach(function(b){b.setAttribute('aria-pressed',b.dataset.d===d)});$$('button[data-k]',box).forEach(function(b){b.setAttribute('aria-pressed',ST[b.dataset.k]===b.dataset.v)});box.classList.toggle('hide',!UI)}
 function noteA(){var miss=ST.script==='A'&&document.fonts&&!document.fonts.check('40px "Imogen Agnes Local"');note.classList.toggle('on',!!miss);if(miss)note.textContent='Imogen Agnes only shows on a computer that has the font installed. Here you are seeing Kolker Brush in its place; the stills show the real thing.'}
-readHash();if(!location.hash){var s0={script:'B',tex:'3',chip:'D',rule:'A',edge:'B',line:'O',btn:'C',ava:'A'};for(var k0 in s0)ST[k0]=s0[k0]}document.body.appendChild(box);if(ONLY)box.classList.add('kfonly');if(location.hash.indexOf('script=')>-1||location.hash.indexOf('tex=')>-1)box.classList.add('open');apply();
+readHash();if(!location.hash){var s0={script:'B',tex:'3',chip:'D',rule:'A',edge:'B',line:'O',btn:'C',ava:'A',kf:'A',kff:'A',kfm:'C',kfr:'D'};for(var k0 in s0)ST[k0]=s0[k0]}document.body.appendChild(box);if(ONLY)box.classList.add('kfonly');if(location.hash.indexOf('script=')>-1||location.hash.indexOf('tex=')>-1)box.classList.add('open');apply();
 window.__hm={state:ST,apply:apply,set:function(o){for(var k in o)ST[k]=o[k];apply()}};
 })();
 
