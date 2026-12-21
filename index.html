@@ -517,9 +517,20 @@
 
 /* ---------- 6. the scroll line as a felt-pen stroke: the same draw-on, two wobbly passes, no filters ---------- */
 .way .mk path{fill:none;stroke:var(--linec,var(--ink));stroke-linecap:round;stroke-linejoin:round;stroke-dashoffset:var(--lo,99999)}
-.site[data-line=M] .way .ink{opacity:0}
-.site[data-line=M] .way .dots{opacity:.3}
-.site[data-line=M] .way .tip circle:first-child{display:none}
+.site[data-line] .way .ink{opacity:0}
+.site[data-line] .way .dots{opacity:.3}
+.site[data-line] .way .tip circle:first-child{display:none}
+/* 6B / 6C organic: the guide and the diamonds follow the hand-held path */
+.site[data-line=N] .way .dots,.site[data-line=O] .way .dots{opacity:0}
+.site[data-line=N] .way .tip,.site[data-line=O] .way .tip{display:none}
+.way .mk .gd{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:1 8;stroke-dashoffset:0;opacity:.3}
+.way .dia .hf{fill:var(--linec,var(--ink));opacity:0;transition:opacity .35s}
+.way .dia.on .hf{opacity:1}
+.way .dia .ho{fill:none;stroke:#2f2d2a;stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round}
+.way .dia .hd{transform-origin:0 0}
+.way .dia.hit .hd{animation:hd-pop .75s cubic-bezier(.3,1.4,.5,1)}
+@keyframes hd-pop{0%{transform:rotate(0deg) scale(1)}38%{transform:rotate(150deg) scale(2.3)}100%{transform:rotate(360deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.way .dia.hit .hd{animation:none}}
 
 /* ---------- review switcher (review only, not part of the design) ---------- */
 .hmx{position:fixed;left:14px;bottom:14px;z-index:60;max-width:calc(100vw - 28px);color:#F3F1EC;font:400 13px/1.2 'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -877,7 +888,7 @@ var OPT={
   chip:[['','Live'],['A','A Paint swatch'],['B','B Paint chip'],['C','C Taped slip'],['D','D Pencil loop']],
   rule:[['','Live'],['A','A Ink line'],['B','B Pencil'],['C','C Dry brush']],
   edge:[['','Live'],['A','A Deckle, one sheet'],['B','B Torn, two sheets'],['C','C Stacked sheets']],
-  line:[['','Live'],['M','A Marker']],
+  line:[['','Live'],['M','A Marker'],['N','B Organic'],['O','C Looser']],
   btn:[['','Live'],['A','A Painted, Say hello'],['B','B Painted, Contact'],['C','C Pencil loop']],
   ava:[['','Live (round)'],['A','A Photo print'],['B','B Hand-cut, pencil'],['C','C Torn scrap']]
 };
@@ -1070,14 +1081,38 @@ function buildEdges(){clearEdges();var k=ST.edge;if(!k)return;var sh=site.queryS
 /* ---------- 6 the scroll line as a felt-pen stroke ----------
    The page still draws its own line (kept, hidden) and shares the draw-on offset as --lo; here the same route is
    redrawn as two slightly different wobbly passes with pathLength set to the original length, so one offset drives both. */
-function buildLine(){var svg=site.querySelector('#way'),ink=svg&&svg.querySelector('.ink'),old=svg&&svg.querySelector('.mk');if(old)old.remove();
-  if(ST.line!=='M'||!ink||!ink.getAttribute('d'))return;var LEN=ink.getTotalLength();if(!LEN)return;
-  var g=document.createElementNS(NS,'g'),ph=PH(),step=18,n=Math.ceil(LEN/step),h='';g.setAttribute('class','mk');
-  [{sw:ph?2.5:3,amp:ph?1.1:1.5,op:.94,seed:71},{sw:ph?1.4:1.7,amp:ph?1.7:2.2,op:.5,seed:83}].forEach(function(ps){var r=R(ps.seed),n1=N1(r,150),n2=N1(r,31),pts=[],i;
-    for(i=0;i<=n;i++){var s=Math.min(LEN,i*step),p=ink.getPointAtLength(s),q=ink.getPointAtLength(Math.min(LEN,s+1.5)),dx=q.x-p.x,dy=q.y-p.y,l=Math.sqrt(dx*dx+dy*dy)||1,j=(n1(s)*.8+n2(s)*.35)*ps.amp*Math.min(1,s/40);
-      pts.push([p.x-dy/l*j,p.y+dx/l*j])}
-    h+='<path d="'+curve(pts,false)+'" pathLength="'+LEN.toFixed(1)+'" stroke-width="'+ps.sw+'" opacity="'+ps.op+'" stroke-dasharray="'+LEN.toFixed(1)+' '+LEN.toFixed(1)+'"/>'});
-  g.innerHTML=h;svg.insertBefore(g,svg.querySelector('.dias'))}
+/* 6B / 6C: the same marker, held looser. One slow sway is shared by every pass (so the stroke moves as one line), each pass keeps its own
+   small tremor (so the stroke swells and thins), the dotted guide follows the same path, and the keyframe diamonds are redrawn by hand:
+   a pencil outline that is hollow until the line reaches it, then filled with the marker. */
+var DIA0='<circle class="rg" r="5"/><rect x="-3.5" y="-3.5" width="7" height="7"/>';
+function handDia(seed){var r=R(seed),jt=function(v){return v+(r()-.5)*1.7},c=[[jt(0),jt(-6.4)],[jt(5.3),jt(0)],[jt(0),jt(6.4)],[jt(-5.3),jt(0)]],
+    side=function(a,b,k){var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,o=(r()-.5)*k;return 'Q'+f1(mx-dy/l*o)+' '+f1(my+dx/l*o)+' '+f1(b[0])+' '+f1(b[1])},
+    fill='M'+f1(c[0][0])+' '+f1(c[0][1])+side(c[0],c[1],1)+side(c[1],c[2],1)+side(c[2],c[3],1)+side(c[3],c[0],1)+'Z',
+    o=c.map(function(q){return [q[0]*1.06+(r()-.5)*1.1,q[1]*1.06+(r()-.5)*1.1]}),st=[o[0][0]-.9-r()*.8,o[0][1]+.9+r()*.6],en=[o[0][0]+1.1+r()*1.3,o[0][1]+1.5+r()*1.2],
+    out='M'+f1(st[0])+' '+f1(st[1])+'L'+f1(o[0][0])+' '+f1(o[0][1])+side(o[0],o[1],1.3)+side(o[1],o[2],1.3)+side(o[2],o[3],1.3)+side(o[3],o[0],1.3)+'L'+f1(en[0])+' '+f1(en[1]),
+    ring='',k;for(k=0;k<=12;k++){var a=k/12*Math.PI*2,rr=5+(r()-.5)*.9;ring+=(k?'L':'M')+f1(Math.cos(a)*rr)+' '+f1(Math.sin(a)*rr)}
+  return '<path class="rg" d="'+ring+'"/><g class="hd"><path class="hf" d="'+fill+'"/><path class="ho" d="'+out+'"/></g>'}
+function fixDias(svg,geo,sway){$$('.dia',svg).forEach(function(e,i){
+  if(!geo){if(e.hasAttribute('data-t0')){e.setAttribute('transform',e.getAttribute('data-t0'));e.removeAttribute('data-t0');e.innerHTML=DIA0}return}
+  if(!e.hasAttribute('data-t0'))e.setAttribute('data-t0',e.getAttribute('transform'));
+  var m=/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(e.getAttribute('data-t0'));if(!m)return;var x=+m[1],y=+m[2],best=1e9,q=null,k;
+  for(k=0;k<geo.length;k++){var d=Math.abs(geo[k][1]-x)+Math.abs(geo[k][2]-y);if(d<best){best=d;q=geo[k]}}
+  var jv=sway(q[0]);e.setAttribute('transform','translate('+f1(x+q[3]*jv)+','+f1(y+q[4]*jv)+')');
+  if(!e.querySelector('.hd'))e.innerHTML=handDia(6100+i*13)})}
+function buildLine(){var svg=site.querySelector('#way'),ink=svg&&svg.querySelector('.ink'),old=svg&&svg.querySelector('.mk');if(old)svg.removeChild(old);
+  var org=ST.line==='N'||ST.line==='O';if(svg&&!org)fixDias(svg,null);
+  if(!ST.line||!ink||!ink.getAttribute('d'))return;var LEN=ink.getTotalLength();if(!LEN)return;
+  var g=document.createElementNS(NS,'g'),ph=PH(),step=org?12:18,n=Math.ceil(LEN/step),h='',geo=[],i;g.setAttribute('class','mk');
+  var A=!org?0:ST.line==='O'?(ph?4.6:12):(ph?3.2:7),rs=R(59),s1=N1(rs,ph?260:430),s2=N1(rs,ph?95:150),sway=function(v){return (s1(v)*.78+s2(v)*.34)*A*Math.min(1,v/90)};
+  for(i=0;i<=n;i++){var sv=Math.min(LEN,i*step),pt=ink.getPointAtLength(sv),q=ink.getPointAtLength(Math.min(LEN,sv+1.5)),dx=q.x-pt.x,dy=q.y-pt.y,l=Math.sqrt(dx*dx+dy*dy)||1;geo.push([sv,pt.x,pt.y,-dy/l,dx/l])}
+  (org?[{sw:ph?2.6:3.1,amp:ph?.9:1.2,op:.95,seed:71},{sw:ph?1.7:2.2,amp:ph?1.6:2.5,op:.6,seed:83}]
+      :[{sw:ph?2.5:3,amp:ph?1.1:1.5,op:.94,seed:71},{sw:ph?1.4:1.7,amp:ph?1.7:2.2,op:.5,seed:83}]).forEach(function(ps,pi){var r=R(ps.seed),n1=N1(r,150),n2=N1(r,31),
+      pts=geo.map(function(q){var jv=sway(q[0])+(n1(q[0])*.8+n2(q[0])*.35)*ps.amp*Math.min(1,q[0]/40);return [q[1]+q[3]*jv,q[2]+q[4]*jv]}),d=curve(pts,false);
+    if(org&&!pi)h+='<path class="gd" d="'+d+'"/>';
+    h+='<path d="'+d+'" pathLength="'+LEN.toFixed(1)+'" stroke-width="'+ps.sw+'" opacity="'+ps.op+'" stroke-dasharray="'+LEN.toFixed(1)+' '+LEN.toFixed(1)+'"/>'});
+  g.innerHTML=h;svg.insertBefore(g,svg.querySelector('.dias'));
+  /* the page makes its diamonds right after it calls this hook, so place them now (option switch) and again once it has finished (rebuild) */
+  if(org){var fx=function(){if(ST.line==='N'||ST.line==='O')fixDias(svg,geo,sway)};fx();setTimeout(fx,0)}}
 window.__hmLine=buildLine;
 
 /* ---------- apply ---------- */
@@ -1104,12 +1139,12 @@ var code=mk('span',{'class':'code'}),inner=mk('div',{'class':'box'}),rowD=mk('di
     try{navigator.clipboard.writeText(t).then(done,sel)}catch(e){sel()}});
   pk.appendChild(pl);pk.appendChild(code);pk.appendChild(cp);
   inner.appendChild(top);inner.appendChild(mix);inner.appendChild(pk);inner.appendChild(note);box.appendChild(inner)})();
-function picks(){var d=dirOf(),c={script:ST.script?'1'+ST.script:'',tex:ST.tex?'2'+'ABC'[ST.tex-1]:'',chip:ST.chip?'3'+ST.chip:'',rule:ST.rule?'4'+ST.rule:'',edge:ST.edge?'4'+{A:'D',B:'E',C:'F'}[ST.edge]:'',line:ST.line?'6A':'',btn:ST.btn?'7'+ST.btn:'',ava:ST.ava?'8'+ST.ava:''},a=[];
+function picks(){var d=dirOf(),c={script:ST.script?'1'+ST.script:'',tex:ST.tex?'2'+'ABC'[ST.tex-1]:'',chip:ST.chip?'3'+ST.chip:'',rule:ST.rule?'4'+ST.rule:'',edge:ST.edge?'4'+{A:'D',B:'E',C:'F'}[ST.edge]:'',line:ST.line?'6'+{M:'A',N:'B',O:'C'}[ST.line]:'',btn:ST.btn?'7'+ST.btn:'',ava:ST.ava?'8'+ST.ava:''},a=[];
   for(var k in c)if(c[k])a.push(c[k]);
   if(d===''&&!ST.btn&&!ST.ava)return 'Live, no hand-made layer';if(d==='')d=null;return (d?'Direction '+d+': ':'Mix: ')+(a.join(' ')||'nothing on')}
 function syncUI(){var d=dirOf();code.textContent=picks();$$('button[data-d]',box).forEach(function(b){b.setAttribute('aria-pressed',b.dataset.d===d)});$$('button[data-k]',box).forEach(function(b){b.setAttribute('aria-pressed',ST[b.dataset.k]===b.dataset.v)});box.classList.toggle('hide',!UI)}
 function noteA(){var miss=ST.script==='A'&&document.fonts&&!document.fonts.check('40px "Imogen Agnes Local"');note.classList.toggle('on',!!miss);if(miss)note.textContent='Imogen Agnes only shows on a computer that has the font installed. Here you are seeing Kolker Brush in its place; the stills show the real thing.'}
-readHash();if(!location.hash){var s0={script:'B',tex:'2',chip:'D',rule:'B',edge:'B',line:'M',btn:'C',ava:'B'};for(var k0 in s0)ST[k0]=s0[k0]}document.body.appendChild(box);if(location.hash.indexOf('script=')>-1||location.hash.indexOf('tex=')>-1)box.classList.add('open');apply();
+readHash();if(!location.hash){var s0={script:'B',tex:'2',chip:'D',rule:'B',edge:'B',line:'N',btn:'C',ava:'B'};for(var k0 in s0)ST[k0]=s0[k0]}document.body.appendChild(box);if(location.hash.indexOf('script=')>-1||location.hash.indexOf('tex=')>-1)box.classList.add('open');apply();
 window.__hm={state:ST,apply:apply,set:function(o){for(var k in o)ST[k]=o[k];apply()}};
 })();
 
