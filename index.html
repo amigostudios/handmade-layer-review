@@ -421,6 +421,18 @@
 @media (max-width:860px){.site[data-btn] .bar .pill{height:44px;padding:0 21px 0 17px;gap:8px}.site[data-btn=C] .bar .pill{padding:0 15px 0 16px}.bar .pill .bi{width:16px;height:16px}}
 @media (prefers-reduced-motion:reduce){.bar .pill .p1,.bar .pill .bl,.bar .pill .bi,.bar .pill.fly .bi,.site[data-btn] .bar .pill:hover .bi{animation:none}.bar .pill .p2{transition:none}}
 
+/* ---------- 8. header photo ---------- */
+.site[data-ava] .bar .me{position:relative;isolation:isolate;gap:14px}
+.site[data-ava] .bar .me img{border-radius:0;box-shadow:none}
+.bar .me .hma{position:absolute;overflow:visible;pointer-events:none;animation:hmInk .4s .7s both}
+.site[data-ava=A] .bar .me img{width:33px;height:38px;border-radius:1.5px;box-shadow:0 0 0 2.5px #FCFBF8,0 0 0 3px rgba(0,0,0,.07),0 2px 2px rgba(0,0,0,.12),0 6px 9px -4px rgba(0,0,0,.34)}
+.site.go[data-ava=A] .bar .me img{transform:rotate(-4deg)}
+.site[data-ava=B] .bar .me img,.site[data-ava=C] .bar .me img{width:40px;height:40px}
+.site.go[data-ava=B] .bar .me img,.site[data-ava=B] .bar .me .hma{transform:rotate(-3deg)}
+.site.go[data-ava=C] .bar .me img,.site[data-ava=C] .bar .me .hma{transform:rotate(3.5deg)}
+@media (max-width:860px){.site[data-ava] .bar .me{gap:12px}.site[data-ava=A] .bar .me img{width:30px;height:35px}.site[data-ava=B] .bar .me img,.site[data-ava=C] .bar .me img{width:36px;height:36px}}
+@media (prefers-reduced-motion:reduce){.bar .me .hma{animation:none}}
+
 /* ---------- 3. filter chips ---------- */
 .site[data-chip] .filt{gap:10px;align-items:center}
 .site[data-chip] .filt button{position:relative;isolation:isolate;height:44px;padding:0 18px;border:0;border-radius:0;background:none;font-size:14.5px;gap:9px;transition:color .2s,transform .3s var(--spring)}
@@ -866,16 +878,17 @@ var OPT={
   rule:[['','Live'],['A','A Ink line'],['B','B Pencil'],['C','C Dry brush']],
   edge:[['','Live'],['A','A Deckle, one sheet'],['B','B Torn, two sheets'],['C','C Stacked sheets']],
   line:[['','Live'],['M','A Marker']],
-  btn:[['','Live'],['A','A Painted, Say hello'],['B','B Painted, Contact'],['C','C Pencil loop']]
+  btn:[['','Live'],['A','A Painted, Say hello'],['B','B Painted, Contact'],['C','C Pencil loop']],
+  ava:[['','Live (round)'],['A','A Photo print'],['B','B Hand-cut, pencil'],['C','C Torn scrap']]
 };
-var LAB={script:'1 Script',tex:'2 Paper',chip:'3 Chips',rule:'4 Rules',edge:'4 Edges',line:'6 Line',btn:'7 Button'};
+var LAB={script:'1 Script',tex:'2 Paper',chip:'3 Chips',rule:'4 Rules',edge:'4 Edges',line:'6 Line',btn:'7 Button',ava:'8 Photo'};
 var DIR={
   '':{name:'Live',set:{script:'',tex:'',chip:'',rule:'',edge:'',line:''}},
   A:{name:'A Quiet',set:{script:'C',tex:'1',chip:'D',rule:'B',edge:'A',line:''}},
   B:{name:'B Long sheet',set:{script:'B',tex:'2',chip:'A',rule:'A',edge:'B',line:'M'}},
   C:{name:'C Studio wall',set:{script:'A',tex:'3',chip:'C',rule:'C',edge:'C',line:'M'}}
 };
-var ST={script:'',tex:'',chip:'',rule:'',edge:'',line:'',btn:''},UI=true;
+var ST={script:'',tex:'',chip:'',rule:'',edge:'',line:'',btn:'',ava:''},UI=true;
 function readHash(){var h=location.hash.replace(/^#/,''),o={};h.split('&').forEach(function(p){var kv=p.split('=');if(kv[0])o[kv[0]]=decodeURIComponent(kv[1]||'')});
   if(o.d!==undefined&&DIR[o.d]){var s=DIR[o.d].set,k;for(k in s)ST[k]=s[k]}
   for(var k2 in ST)if(o[k2]!==undefined)ST[k2]=o[k2];
@@ -996,6 +1009,33 @@ function buildBtn(){var b=site.querySelector('.bar .pill');if(!b)return;var k=ST
     mk2('p1',pc(curve(loopPts(w,h,seed,3.5,1.3,.06),false),.78,1.15,seed)+pc(curve(loopPts(w,h,seed+9,4.6,1.7,.045),false),.5,1,seed+4));mk2('p2',paint('#C8693F',seed+2))}
   else{mk2('p2',paint('#B2552D',seed+3));mk2('p1',paint('#C8693F',seed))}}
 
+/* ---------- 8 header photo ---------- */
+/* the round avatar with a ring is the stock look; these make it a small piece of paper instead.
+   A is CSS only (a little print with a white border). B cuts the photo out by hand and runs a pencil round it. C is a torn scrap. */
+function cutSq(s,seed){var r=R(seed),c=[[0,0],[s,0],[s,s],[0,s]].map(function(q){return [q[0]?s-r()*s*.07:r()*s*.07,q[1]?s-r()*s*.07:r()*s*.07]}),pts=[],i,t;
+  for(i=0;i<4;i++){var P=c[(i+3)%4],C=c[i],N=c[(i+1)%4],ri=s*(.1+r()*.1),lp=Math.hypot(C[0]-P[0],C[1]-P[1]),ln=Math.hypot(N[0]-C[0],N[1]-C[1]),
+      A=[C[0]+(P[0]-C[0])/lp*ri,C[1]+(P[1]-C[1])/lp*ri],B=[C[0]+(N[0]-C[0])/ln*ri,C[1]+(N[1]-C[1])/ln*ri];
+    for(t=0;t<=1.001;t+=.25)pts.push([(1-t)*(1-t)*A[0]+2*t*(1-t)*C[0]+t*t*B[0],(1-t)*(1-t)*A[1]+2*t*(1-t)*C[1]+t*t*B[1]])}
+  return pts}
+function tornSq(s,seed,inward){var o={oct:[[9,.75],[3,.45]],bite:.9,biteW:7,biteEvery:22,step:2},T=tear(s,seed,o),Rt=tear(s,seed+1,o),B=tear(s,seed+2,o),L=tear(s,seed+3,o),p=[],j,
+    f=function(v){return inward?Math.abs(v):v},cl=function(v){return Math.max(0,Math.min(s,v))};
+  for(j=0;j<T.length;j++)p.push([cl(T[j][0]),f(T[j][1])]);
+  for(j=1;j<Rt.length;j++)p.push([s-f(Rt[j][1]),cl(Rt[j][0])]);
+  for(j=B.length-2;j>=0;j--)p.push([cl(B[j][0]),s-f(B[j][1])]);
+  for(j=L.length-2;j>0;j--)p.push([f(L[j][1]),cl(L[j][0])]);
+  return p}
+function buildAva(){var me=site.querySelector('.bar .me'),im=me&&me.querySelector('img');if(!im)return;$$('.hma',me).forEach(function(e){me.removeChild(e)});im.style.clipPath='';im.style.webkitClipPath='';
+  var k=ST.ava;if(k!=='B'&&k!=='C')return;
+  var s=im.offsetWidth,pad=5,W=s+2*pad,svg=document.createElementNS(NS,'svg'),g='',
+    pct=function(pts){return 'polygon('+pts.map(function(q){return f1(q[0]/s*100)+'% '+f1(q[1]/s*100)+'%'}).join(',')+')'},
+    grow=function(pts,d){return pts.map(function(q){var dx=q[0]-s/2,dy=q[1]-s/2,l=Math.hypot(dx,dy)||1;return [pad+q[0]+dx/l*d,pad+q[1]+dy/l*d]})};
+  svg.setAttribute('class','hma');svg.setAttribute('width',W);svg.setAttribute('height',W);svg.setAttribute('aria-hidden','true');svg.style.width=W+'px';svg.style.height=W+'px';svg.style.left=(im.offsetLeft-pad)+'px';svg.style.top=(im.offsetTop-pad)+'px';
+  if(k==='B'){var cut=cutSq(s,5200),pc=function(pts,op,sw,sd){return '<path d="'+poly(pts)+'Z" fill="none" stroke="#2f2d2a" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="'+dashes(R(sd),14)+'" opacity="'+op+'"/>'};
+    im.style.clipPath=im.style.webkitClipPath=pct(cut);g=pc(grow(cut,1.7),.78,1.1,5201)+pc(grow(cutSq(s,5207),2.6),.45,.95,5203);svg.style.zIndex=1}
+  else{var paper=poly(grow(tornSq(s,5300,false),2.4))+'Z';im.style.clipPath=im.style.webkitClipPath=pct(tornSq(s,5310,true));
+    g='<path d="'+paper+'" fill="#000" opacity=".07" transform="translate(0,1)"/><path d="'+paper+'" fill="#000" opacity=".05" transform="translate(.5,2.5)"/><path d="'+paper+'" fill="#FCFBF8"/>';svg.style.zIndex=-1}
+  svg.innerHTML=g;me.appendChild(svg)}
+
 /* ---------- 4b paper edges ---------- */
 function clearEdges(){$$('.hme').forEach(function(e){e.remove()})}
 /* host: the section the strip sits in; at: 'top' (strip hangs from the host's top edge) or 'above' (strip rises above it);
@@ -1041,10 +1081,10 @@ function buildLine(){var svg=site.querySelector('#way'),ink=svg&&svg.querySelect
 window.__hmLine=buildLine;
 
 /* ---------- apply ---------- */
-function apply(){['script','tex','chip','rule','edge','line','btn'].forEach(function(k){if(ST[k])site.dataset[k]=ST[k];else delete site.dataset[k]});
-  buildChips();buildBtn();buildRules();buildEdges();buildLine();syncUI();writeHash();noteA()}
+function apply(){['script','tex','chip','rule','edge','line','btn','ava'].forEach(function(k){if(ST[k])site.dataset[k]=ST[k];else delete site.dataset[k]});
+  buildChips();buildBtn();buildAva();buildRules();buildEdges();buildLine();syncUI();writeHash();noteA()}
 var rsT=0,lastW=0;
-addEventListener('resize',function(){if(innerWidth===lastW)return;lastW=innerWidth;clearTimeout(rsT);rsT=setTimeout(function(){buildChips();buildBtn();buildRules();buildEdges()},120)});
+addEventListener('resize',function(){if(innerWidth===lastW)return;lastW=innerWidth;clearTimeout(rsT);rsT=setTimeout(function(){buildChips();buildBtn();buildAva();buildRules();buildEdges()},120)});
 /* the filter rebuilds nothing, but fonts landing late change every width */
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setTimeout(apply,30)});
 addEventListener('load',function(){setTimeout(apply,60)});
@@ -1064,12 +1104,12 @@ var code=mk('span',{'class':'code'}),inner=mk('div',{'class':'box'}),rowD=mk('di
     try{navigator.clipboard.writeText(t).then(done,sel)}catch(e){sel()}});
   pk.appendChild(pl);pk.appendChild(code);pk.appendChild(cp);
   inner.appendChild(top);inner.appendChild(mix);inner.appendChild(pk);inner.appendChild(note);box.appendChild(inner)})();
-function picks(){var d=dirOf(),c={script:ST.script?'1'+ST.script:'',tex:ST.tex?'2'+'ABC'[ST.tex-1]:'',chip:ST.chip?'3'+ST.chip:'',rule:ST.rule?'4'+ST.rule:'',edge:ST.edge?'4'+{A:'D',B:'E',C:'F'}[ST.edge]:'',line:ST.line?'6A':'',btn:ST.btn?'7'+ST.btn:''},a=[];
+function picks(){var d=dirOf(),c={script:ST.script?'1'+ST.script:'',tex:ST.tex?'2'+'ABC'[ST.tex-1]:'',chip:ST.chip?'3'+ST.chip:'',rule:ST.rule?'4'+ST.rule:'',edge:ST.edge?'4'+{A:'D',B:'E',C:'F'}[ST.edge]:'',line:ST.line?'6A':'',btn:ST.btn?'7'+ST.btn:'',ava:ST.ava?'8'+ST.ava:''},a=[];
   for(var k in c)if(c[k])a.push(c[k]);
-  if(d===''&&!ST.btn)return 'Live, no hand-made layer';if(d==='')d=null;return (d?'Direction '+d+': ':'Mix: ')+(a.join(' ')||'nothing on')}
+  if(d===''&&!ST.btn&&!ST.ava)return 'Live, no hand-made layer';if(d==='')d=null;return (d?'Direction '+d+': ':'Mix: ')+(a.join(' ')||'nothing on')}
 function syncUI(){var d=dirOf();code.textContent=picks();$$('button[data-d]',box).forEach(function(b){b.setAttribute('aria-pressed',b.dataset.d===d)});$$('button[data-k]',box).forEach(function(b){b.setAttribute('aria-pressed',ST[b.dataset.k]===b.dataset.v)});box.classList.toggle('hide',!UI)}
 function noteA(){var miss=ST.script==='A'&&document.fonts&&!document.fonts.check('40px "Imogen Agnes Local"');note.classList.toggle('on',!!miss);if(miss)note.textContent='Imogen Agnes only shows on a computer that has the font installed. Here you are seeing Kolker Brush in its place; the stills show the real thing.'}
-readHash();if(!location.hash){var s0={script:'D',tex:'2',chip:'D',rule:'B',edge:'B',line:'M',btn:'C'};for(var k0 in s0)ST[k0]=s0[k0]}document.body.appendChild(box);if(location.hash.indexOf('script=')>-1||location.hash.indexOf('tex=')>-1)box.classList.add('open');apply();
+readHash();if(!location.hash){var s0={script:'B',tex:'2',chip:'D',rule:'B',edge:'B',line:'M',btn:'C',ava:'B'};for(var k0 in s0)ST[k0]=s0[k0]}document.body.appendChild(box);if(location.hash.indexOf('script=')>-1||location.hash.indexOf('tex=')>-1)box.classList.add('open');apply();
 window.__hm={state:ST,apply:apply,set:function(o){for(var k in o)ST[k]=o[k];apply()}};
 })();
 
