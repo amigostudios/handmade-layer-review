@@ -524,14 +524,48 @@
 .site[data-line=N] .way .dots,.site[data-line=O] .way .dots{opacity:0}
 .site[data-line=N] .way .tip,.site[data-line=O] .way .tip{display:none}
 .way .mk .gd{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:1 8;stroke-dashoffset:0;opacity:.3}
-.way .dia .hf{fill:#1c1b19;opacity:0;transition:opacity .35s}
-.way .dia.on .hf{opacity:1}
-.way .dia .ho{fill:none;stroke:#1c1b19;stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.dia .hf{fill:#1c1b19;opacity:0;transition:opacity .35s}
+.dia.on .hf{opacity:1}
+.dia .hf.hx{fill:none;stroke:#1c1b19;stroke-width:2.3;stroke-linecap:round}
+.dia .ho{fill:none;stroke:#1c1b19;stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .way .dia path.rg{stroke-width:1.7}
-.way .dia .hd{transform-origin:0 0}
-.way .dia.hit .hd{animation:hd-pop .75s cubic-bezier(.3,1.4,.5,1)}
+.dia .hd{transform-origin:0 0}
+.dia .hs{display:none}
+.dia.hit .hd{animation:hd-pop .75s cubic-bezier(.3,1.4,.5,1)}
 @keyframes hd-pop{0%{transform:rotate(0deg) scale(1)}38%{transform:rotate(150deg) scale(2.3)}100%{transform:rotate(360deg) scale(1)}}
-@media (prefers-reduced-motion:reduce){.way .dia.hit .hd{animation:none}}
+/* 10 fill: B is black before the line gets there too */
+[data-kff=B] .dia .hf{opacity:1}
+/* 11 motion. B stamp: lands from above and presses in */
+[data-kfm=B] .dia .hf{transition:opacity .08s}
+[data-kfm=B] .dia.hit .hd{animation:kf-stamp .62s cubic-bezier(.3,.7,.4,1)}
+@keyframes kf-stamp{0%{transform:scale(3.4) rotate(-18deg);opacity:0;animation-timing-function:cubic-bezier(.55,0,.9,.5)}12%{opacity:1}36%{transform:scale(.78) rotate(4deg);opacity:1}62%{transform:scale(1.12) rotate(-1.5deg)}100%{transform:none}}
+/* C squash: anticipates, jumps, lands flat, settles */
+[data-kfm=C] .dia.hit .hd{animation:kf-squash .72s cubic-bezier(.3,.6,.4,1)}
+@keyframes kf-squash{0%{transform:none}16%{transform:translateY(1.5px) scale(1.5,.6)}40%{transform:translateY(-7px) scale(.78,1.5)}62%{transform:translateY(1.2px) scale(1.42,.66)}80%{transform:scale(.93,1.1)}100%{transform:none}}
+/* D scribble: a pencil fills the shape in, then it goes solid */
+[data-kfm=D] .dia .hs{display:block;fill:none;stroke:#1c1b19;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1.2;stroke-dashoffset:1.1;transition:stroke-dashoffset .2s}
+[data-kfm=D] .dia .hs.hx{stroke-width:2.3}
+[data-kfm=D] .dia.on .hs{stroke-dashoffset:0;transition:stroke-dashoffset .6s cubic-bezier(.45,0,.3,1)}
+[data-kfm=D] .dia .hf{opacity:0;transition:opacity .15s}
+[data-kfm=D] .dia.on .hf{opacity:1;transition:opacity .2s .55s}
+[data-kfm=D] .dia.hit .hd{animation:none}
+/* E on twos: the same pop, held pose to pose like hand-drawn frames */
+[data-kfm=E] .dia.hit .hd{animation:kf-twos .66s steps(1,end)}
+@keyframes kf-twos{0%{transform:scale(2) rotate(-12deg)}14%{transform:translate(.7px,-.5px) scale(1.8) rotate(9deg)}28%{transform:translate(-.6px,.4px) scale(1.55) rotate(-8deg)}42%{transform:translate(.4px,.5px) scale(1.36) rotate(6deg)}56%{transform:translate(-.3px,-.3px) scale(1.2) rotate(-4deg)}70%{transform:scale(1.1) rotate(3deg)}84%{transform:scale(1.04) rotate(-1.5deg)}100%{transform:none}}
+[data-kfm=F] .dia.hit .hd{animation:none}
+/* 12 shockwave */
+.way .dia.hit .rg.r2,.hmx .dia.hit .rg.r2{animation:kf-ring2 .9s .13s cubic-bezier(.2,.7,.3,1) both}
+@keyframes kf-ring2{0%{opacity:0;transform:scale(1)}2%{opacity:.8}100%{opacity:0;transform:scale(3.6)}}
+.dia .rg.rt{vector-effect:non-scaling-stroke;stroke-width:1.5px;stroke-linecap:round}
+.dia .bs{fill:none;stroke:var(--linec,#C8693F);stroke-width:1.7px;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:0;transform-origin:0 0}
+.dia .bs path{vector-effect:non-scaling-stroke}
+.dia .bs.bd{stroke-width:3px}
+.dia .bs.bd .f2{stroke-width:1.9px}
+.dia.hit .bs{animation:kf-burst .62s cubic-bezier(.15,.75,.3,1)}
+@keyframes kf-burst{0%{opacity:1;transform:scale(.5)}55%{opacity:1}100%{opacity:0;transform:scale(1.85)}}
+.dia.hit .bs.bd{animation:kf-fleck .7s cubic-bezier(.15,.75,.3,1)}
+@keyframes kf-fleck{0%{opacity:1;transform:scale(.4) rotate(-20deg)}60%{opacity:1}100%{opacity:0;transform:scale(2.2) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.dia.hit .hd,.dia.hit .bs,.dia.hit .rg.r2{animation:none!important}.dia .hs{transition:none!important}}
 
 /* ---------- review switcher (review only, not part of the design) ---------- */
 .hmx{position:fixed;left:14px;bottom:14px;z-index:60;max-width:calc(100vw - 28px);color:#F3F1EC;font:400 13px/1.2 'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -555,12 +589,32 @@
 .hmx .pk .cp{border:1px solid rgba(255,255,255,.28);opacity:1}
 .hmx .note{display:none;margin:6px 10px 4px;font-size:12px;line-height:1.35;opacity:.75;max-width:520px}
 .hmx .note.on{display:block}
+.hmx .stg{display:none;position:relative;height:104px;max-width:460px;margin:2px 2px 6px;border-radius:10px;overflow:hidden;background:#F3F0E9;--linec:#C8693F;cursor:pointer}
+.hmx .stg svg{display:block;width:100%;height:100%}
+.hmx .stg span{position:absolute;right:9px;bottom:6px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#1c1b19;opacity:.45}
+.hmx .stg .sl{fill:none;stroke:#C8693F;stroke-width:6.4;stroke-linecap:round;stroke-dasharray:1 1.2;stroke-dashoffset:1.1}
+.hmx .stg .sl.go{stroke-dashoffset:0;transition:stroke-dashoffset 1.2s linear}
+.hmx .dia .rg{fill:none;stroke:var(--linec);stroke-width:1.7;opacity:0;transform-box:fill-box;transform-origin:center}
+.hmx .dia.hit .rg{animation:kf-ring .85s cubic-bezier(.2,.7,.3,1)}
+/* the demo is drawn 2.6 times life size, so lines that keep their weight are set that much heavier here */
+.hmx .dia .rg.rt{stroke-width:3.9px}.hmx .dia .bs{stroke-width:4.4px}.hmx .dia .bs.bd{stroke-width:7.8px}.hmx .dia .bs.bd .f2{stroke-width:5px}
+.hmx .mn{display:none;border:1px solid rgba(255,255,255,.28);opacity:1}
+.hmx.kfonly .stg,.hmx.kfonly .mn{display:block}
+.hmx.kfonly .top{display:none}
+.hmx.kfonly .mix{display:block;margin-top:0;padding-top:0;border-top:0}
+.hmx.kfonly .mix .row:not(.kr){display:none}
+.hmx.kfonly .mix .row{flex-wrap:wrap;overflow:visible}
+.hmx.kfonly.min .mix{display:none}
+.hmx.kfonly.min .pk{margin-top:0;padding-top:2px;border-top:0}
 .hmx.hide{display:none}
 @media (max-width:860px){
   .hmx{left:8px;right:8px;bottom:8px;max-width:none}
   .hmx .box{border-radius:14px;padding:6px}
   .hmx .lab{width:58px;font-size:10px;padding-left:6px}
   .hmx button{height:36px;padding:0 11px}
+  .hmx.kfonly .mix button{padding:0 9px}
+  .hmx.kfonly .lab{width:52px}
+  .hmx .stg{height:96px}
 }
 @media (prefers-reduced-motion:reduce){.filt .hm g,.site[data-chip] .filt button{transition:none}}
 
@@ -583,9 +637,9 @@
       <button class="play" type="button" aria-label="Play the reel with sound"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></i><span>Play with sound</span></button>
     </div>
     <div class="shelf">
-      <p class="say"><span class="hi">Hi! I'm <span class="scr s-hero">Austin.</span></span> <span class="rest">I make <b>2D and 3D animation</b> for brands like Apple, Jeep, Meta and Qualcomm.</span></p>
+      <p class="say"><span class="hi">Hi! I'm <span class="scr s-hero">Austin.</span></span> <span class="rest">I make <b>2D and 3D animation</b> for brands like Apple, Jeep, Meta and Intuit.</span></p>
       <p class="loc">Designer &amp; 2D + 3D Animator<br>Carlsbad, California</p>
-      <div class="sayM"><b><span class="hi">Hi! I'm <span class="scr s-hero">Austin.</span></span></b><span>2D + 3D animator and designer</span><i>Apple &nbsp;·&nbsp; Jeep &nbsp;·&nbsp; Meta &nbsp;·&nbsp; Qualcomm</i></div>
+      <div class="sayM"><b><span class="hi">Hi! I'm <span class="scr s-hero">Austin.</span></span></b><span>2D + 3D animator and designer</span><i>Apple &nbsp;·&nbsp; Jeep &nbsp;·&nbsp; Meta &nbsp;·&nbsp; Intuit</i></div>
     </div>
   </section>
 
@@ -891,22 +945,28 @@ var OPT={
   edge:[['','Live'],['A','A Deckle, one sheet'],['B','B Torn, two sheets'],['C','C Stacked sheets']],
   line:[['','Live'],['M','A Marker'],['N','B Organic'],['O','C Looser']],
   btn:[['','Live'],['A','A Painted, Say hello'],['B','B Painted, Contact'],['C','C Pencil loop']],
-  ava:[['','Live (round)'],['A','A Photo print'],['B','B Hand-cut, pencil'],['C','C Torn scrap']]
+  ava:[['','Live (round)'],['A','A Photo print'],['B','B Hand-cut, pencil'],['C','C Torn scrap']],
+  kf:[['A','A Diamond'],['B','B Ease'],['C','C Circle'],['D','D Cross'],['E','E Mixed']],
+  kff:[['A','A Hollow first'],['B','B Always black']],
+  kfm:[['A','A Spin pop'],['B','B Stamp'],['C','C Squash'],['D','D Scribble'],['E','E On twos'],['F','F Still']],
+  kfr:[['A','A Ring'],['B','B Thin ring'],['C','C Two rings'],['D','D Burst'],['E','E Flecks'],['F','F None']]
 };
-var LAB={script:'1 Script',tex:'2 Paper',chip:'3 Chips',rule:'4 Rules',edge:'4 Edges',line:'6 Line',btn:'7 Button',ava:'8 Photo'};
+var LAB={script:'1 Script',tex:'2 Paper',chip:'3 Chips',rule:'4 Rules',edge:'4 Edges',line:'6 Line',btn:'7 Button',ava:'8 Photo',kf:'9 Keys',kff:'10 Fill',kfm:'11 Move',kfr:'12 Wave'};
 var DIR={
   '':{name:'Live',set:{script:'',tex:'',chip:'',rule:'',edge:'',line:''}},
   A:{name:'A Quiet',set:{script:'C',tex:'1',chip:'D',rule:'B',edge:'A',line:''}},
   B:{name:'B Long sheet',set:{script:'B',tex:'2',chip:'A',rule:'A',edge:'B',line:'M'}},
   C:{name:'C Studio wall',set:{script:'A',tex:'3',chip:'C',rule:'C',edge:'C',line:'M'}}
 };
-var ST={script:'',tex:'',chip:'',rule:'',edge:'',line:'',btn:'',ava:''},UI=true;
+var ST={script:'',tex:'',chip:'',rule:'',edge:'',line:'',btn:'',ava:'',kf:'A',kff:'A',kfm:'A',kfr:'A'},UI=true,ONLY=false;
 function readHash(){var h=location.hash.replace(/^#/,''),o={};h.split('&').forEach(function(p){var kv=p.split('=');if(kv[0])o[kv[0]]=decodeURIComponent(kv[1]||'')});
   if(o.d!==undefined&&DIR[o.d]){var s=DIR[o.d].set,k;for(k in s)ST[k]=s[k]}
   for(var k2 in ST)if(o[k2]!==undefined)ST[k2]=o[k2];
-  if(o.ui==='0')UI=false}
+  ['kf','kff','kfm','kfr'].forEach(function(k){if(!ST[k])ST[k]='A'});
+  if(o.ui==='0')UI=false;ONLY=o.only==='kf'}
 function dirOf(){for(var d in DIR){var s=DIR[d].set,ok=true;for(var k in s)if(s[k]!==ST[k])ok=false;if(ok)return d}return null}
-function writeHash(){var d=dirOf(),h=d!==null?(d?'d='+d:''):Object.keys(ST).map(function(k){return k+'='+ST[k]}).join('&');
+function kfCode(){return '9'+ST.kf+' 10'+ST.kff+' 11'+ST.kfm+' 12'+ST.kfr}
+function writeHash(){var d=dirOf(),h=d!==null&&!ONLY&&ST.kf+ST.kff+ST.kfm+ST.kfr==='AAAA'?(d?'d='+d:''):Object.keys(ST).map(function(k){return k+'='+ST[k]}).join('&')+(ONLY?'&only=kf':'');
   try{history.replaceState(null,'',location.pathname+location.search+(h?'#'+h:''))}catch(e){}}
 
 /* ---------- seeded noise ---------- */
@@ -1086,20 +1146,57 @@ function buildEdges(){clearEdges();var k=ST.edge;if(!k)return;var sh=site.queryS
    small tremor (so the stroke swells and thins), the dotted guide follows the same path, and the keyframe diamonds are redrawn by hand:
    a hollow pen outline until the line reaches it, then solid black, with the shockwave ring in the line's orange (his 12-20 notes: "Make entire keys black instead. Maybe orange shockwave though"). */
 var DIA0='<circle class="rg" r="5"/><rect x="-3.5" y="-3.5" width="7" height="7"/>';
-function handDia(seed){var r=R(seed),jt=function(v){return v+(r()-.5)*1.7},c=[[jt(0),jt(-6.9)],[jt(5.7),jt(0)],[jt(0),jt(6.9)],[jt(-5.7),jt(0)]],
+/* 9 to 12: the keyframe. Icon (kf), fill (kff), motion (kfm) and shockwave (kfr) are separate picks, and every keyframe is redrawn
+   from its own seed. A A A A (diamond, hollow then black, spin pop, one ring) is what is live. */
+function kfKind(i){return ST.kf==='E'?'ABC'.charAt(i%3):(ST.kf||'A')}
+function handDia(seed,i,idp){var r=R(seed),K=kfKind(i||0),jt=function(v,a){return v+(r()-.5)*(a||1.7)},k,n,c,o,st,en,fill,out,cls='hf',
     side=function(a,b,k){var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,o=(r()-.5)*k;return 'Q'+f1(mx-dy/l*o)+' '+f1(my+dx/l*o)+' '+f1(b[0])+' '+f1(b[1])},
-    fill='M'+f1(c[0][0])+' '+f1(c[0][1])+side(c[0],c[1],1)+side(c[1],c[2],1)+side(c[2],c[3],1)+side(c[3],c[0],1)+'Z',
-    o=c.map(function(q){return [q[0]*.98+(r()-.5)*1.1,q[1]*.98+(r()-.5)*1.1]}),st=[o[0][0]-.9-r()*.8,o[0][1]+.9+r()*.6],en=[o[0][0]+1.1+r()*1.3,o[0][1]+1.5+r()*1.2],
-    out='M'+f1(st[0])+' '+f1(st[1])+'L'+f1(o[0][0])+' '+f1(o[0][1])+side(o[0],o[1],1.3)+side(o[1],o[2],1.3)+side(o[2],o[3],1.3)+side(o[3],o[0],1.3)+'L'+f1(en[0])+' '+f1(en[1]),
-    ring='',k;for(k=0;k<=12;k++){var a=k/12*Math.PI*2,rr=5+(r()-.5)*.9;ring+=(k?'L':'M')+f1(Math.cos(a)*rr)+' '+f1(Math.sin(a)*rr)}
-  return '<path class="rg" d="'+ring+'"/><g class="hd"><path class="hf" d="'+fill+'"/><path class="ho" d="'+out+'"/></g>'}
-function fixDias(svg,geo,sway){$$('.dia',svg).forEach(function(e,i){
-  if(!geo){if(e.hasAttribute('data-t0')){e.setAttribute('transform',e.getAttribute('data-t0'));e.removeAttribute('data-t0');e.innerHTML=DIA0}return}
+    ringP=function(rad){var d='',k;for(k=0;k<=12;k++){var a=k/12*Math.PI*2,rr=rad+(r()-.5)*.9;d+=(k?'L':'M')+f1(Math.cos(a)*rr)+' '+f1(Math.sin(a)*rr)}return d};
+  if(K==='C'){/* auto bezier: a dot, the pen going a little past where it began */
+    var pts=[],po=[],a0=r()*6.28;
+    for(k=0;k<10;k++){var a=a0+k/10*Math.PI*2,rr=5.5+(r()-.5)*.9;pts.push([Math.cos(a)*rr,Math.sin(a)*rr])}
+    for(k=0;k<=12;k++){var a2=a0-1.1+k/11*Math.PI*2,r2=5.2+(r()-.5)*.7+k*.07;po.push([Math.cos(a2)*r2,Math.sin(a2)*r2])}
+    fill=curve(pts,true);out=curve(po,false)}
+  else if(K==='D'){/* a pencil cross: two strokes, light until reached, then pressed in */
+    var s1=[[jt(-5,1.2),jt(-5.3,1.2)],[jt(5,1.2),jt(5.3,1.2)]],s2=[[jt(5.1,1.2),jt(-5,1.2)],[jt(-4.9,1.2),jt(5.4,1.2)]];
+    fill='M'+f1(s1[0][0])+' '+f1(s1[0][1])+side(s1[0],s1[1],1.6)+'M'+f1(s2[0][0])+' '+f1(s2[0][1])+side(s2[0],s2[1],1.6);out=fill;cls='hf hx'}
+  else{/* A linear diamond, B easy-ease hourglass */
+    c=K==='B'?[[jt(-5),jt(-6.3)],[jt(5),jt(-6.3)],[jt(1.3,.7),jt(0,.9)],[jt(5),jt(6.3)],[jt(-5),jt(6.3)],[jt(-1.3,.7),jt(0,.9)]]
+             :[[jt(0),jt(-6.9)],[jt(5.7),jt(0)],[jt(0),jt(6.9)],[jt(-5.7),jt(0)]];
+    n=c.length;fill='M'+f1(c[0][0])+' '+f1(c[0][1]);for(k=0;k<n;k++)fill+=side(c[k],c[(k+1)%n],1);fill+='Z';
+    o=c.map(function(q){return [q[0]*.98+(r()-.5)*1.1,q[1]*.98+(r()-.5)*1.1]});
+    if(K==='B'){var ax=o[1][0]-o[0][0],ay=o[1][1]-o[0][1],al=Math.hypot(ax,ay)||1,bx=o[0][0]-o[n-1][0],by=o[0][1]-o[n-1][1],bl=Math.hypot(bx,by)||1,e1=.5+r()*.5,e2=.6+r()*.7;
+      st=[o[0][0]-ax/al*e1,o[0][1]-ay/al*e1+.3];en=[o[0][0]+bx/bl*e2,o[0][1]+by/bl*e2]}
+    else{st=[o[0][0]-.9-r()*.8,o[0][1]+.9+r()*.6];en=[o[0][0]+1.1+r()*1.3,o[0][1]+1.5+r()*1.2]}
+    out='M'+f1(st[0])+' '+f1(st[1])+'L'+f1(o[0][0])+' '+f1(o[0][1]);for(k=0;k<n;k++)out+=side(o[k],o[(k+1)%n],1.3);out+='L'+f1(en[0])+' '+f1(en[1])}
+  var ring=ringP(5),fx='<path class="rg" d="'+ring+'"/>',zz='',y,sg=1,id=(idp||'kc')+(i||0),scr;
+  /* the scribble that fills it in (motion D): a zigzag held inside the shape; the cross simply draws its two strokes */
+  for(y=-9;y<=9.01;y+=2.1){zz+=(zz?'L':'M')+f1(sg*(8.5+r()*1.5))+' '+f1(y+(r()-.5)*.8);sg=-sg}
+  scr=K==='D'?'<path class="hs hx" d="'+fill+'" pathLength="1"/>':'<clipPath id="'+id+'"><path d="'+fill+'"/></clipPath><g clip-path="url(#'+id+')"><path class="hs" transform="rotate(-34)" d="'+zz+'" pathLength="1"/></g>';
+  /* thin rings are one pen turn that runs a little past its start, and keep their weight as they grow */
+  var ringS=function(rad){var p=[],k,a0=r()*6.28;for(k=0;k<=12;k++){var a=a0+k/11.4*Math.PI*2;p.push([Math.cos(a)*(rad+(r()-.5)*.8+k*.03),Math.sin(a)*(rad+(r()-.5)*.8+k*.03)])}return curve(p,false)};
+  if(ST.kfr==='B')fx='<path class="rg rt" d="'+ringS(5)+'"/>';
+  else if(ST.kfr==='C')fx='<path class="rg rt" d="'+ringS(5)+'"/><path class="rg rt r2" d="'+ringS(5)+'"/>';
+  else if(ST.kfr==='D'){var b='';for(k=0;k<8;k++){var ba=k/8*6.283+(r()-.5)*.42,b1=7.6+(r()-.5)*1.2,b2=b1+3.2+r()*2.4;b+='M'+f1(Math.cos(ba)*b1)+' '+f1(Math.sin(ba)*b1)+'L'+f1(Math.cos(ba)*b2)+' '+f1(Math.sin(ba)*b2)}fx='<path class="bs" d="'+b+'"/>'}
+  else if(ST.kfr==='E'){var fl=['',''];for(k=0;k<9;k++){var fa=k/9*6.283+(r()-.5)*.6,fr=7.8+r()*4.2;fl[k%2]+='M'+f1(Math.cos(fa)*fr)+' '+f1(Math.sin(fa)*fr)+'h.01'}fx='<g class="bs bd"><path d="'+fl[0]+'"/><path class="f2" d="'+fl[1]+'"/></g>'}
+  else if(ST.kfr==='F')fx='';
+  return fx+'<g class="hd"><path class="'+cls+'" d="'+fill+'"/>'+scr+'<path class="ho" d="'+out+'"/></g>'}
+function fixDias(svg,geo,sway){var ver=ST.kf+'|'+ST.kfr;$$('.dia',svg).forEach(function(e,i){
+  if(!geo){if(e.hasAttribute('data-t0')){e.setAttribute('transform',e.getAttribute('data-t0'));e.removeAttribute('data-t0');e.removeAttribute('data-kv');e.innerHTML=DIA0}return}
   if(!e.hasAttribute('data-t0'))e.setAttribute('data-t0',e.getAttribute('transform'));
   var m=/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(e.getAttribute('data-t0'));if(!m)return;var x=+m[1],y=+m[2],best=1e9,q=null,k;
   for(k=0;k<geo.length;k++){var d=Math.abs(geo[k][1]-x)+Math.abs(geo[k][2]-y);if(d<best){best=d;q=geo[k]}}
   var jv=sway(q[0]);e.setAttribute('transform','translate('+f1(x+q[3]*jv)+','+f1(y+q[4]*jv)+')');
-  if(!e.querySelector('.hd'))e.innerHTML=handDia(6100+i*13)})}
+  if(!e.querySelector('.hd')||e.getAttribute('data-kv')!==ver){e.innerHTML=handDia(6100+i*13,i);e.setAttribute('data-kv',ver)}})}
+/* review only: a large looping demo of the picked keyframe, and a replay of the ones on screen */
+var stg=document.createElement('div'),stT=0,stN=0;stg.className='stg';
+function runStage(){clearTimeout(stT);var d=stg.querySelector('.dia'),l=stg.querySelector('.sl');if(!d)return;d.classList.remove('on');d.classList.remove('hit');l.classList.remove('go');stg.getBoundingClientRect();
+  stT=setTimeout(function(){l.classList.add('go');stT=setTimeout(function(){d.classList.add('on');d.classList.add('hit');stT=setTimeout(function(){if(ST.kf==='E'){stN++;buildStage()}else runStage()},2300)},600)},260)}
+function buildStage(){if(!ONLY)return;['kff','kfm','kfr'].forEach(function(k){stg.setAttribute('data-'+k,ST[k])});
+  stg.innerHTML='<svg viewBox="-150 -52 300 104" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="sl" pathLength="1" d="M-200 5C-150 -4 -100 8 -55 2S-20 -3 0 0S70 7 115 -2S170 5 200 0"/><g transform="scale(2.2)"><g class="dia">'+handDia(6100+stN*13,stN,'ks')+'</g></g></svg><span>Tap to replay</span>';
+  runStage()}
+stg.addEventListener('click',function(){if(ST.kf==='E'){stN++;buildStage()}else runStage()});
+function replay(){setTimeout(function(){$$('.way .dia.on',site).forEach(function(e){var q=e.getBoundingClientRect();if(q.bottom<0||q.top>innerHeight)return;e.classList.remove('on');e.classList.remove('hit');e.getBoundingClientRect();e.classList.add('on');e.classList.add('hit')})},40)}
 function buildLine(){var svg=site.querySelector('#way'),ink=svg&&svg.querySelector('.ink'),old=svg&&svg.querySelector('.mk');if(old)svg.removeChild(old);
   var org=ST.line==='N'||ST.line==='O';if(svg&&!org)fixDias(svg,null);
   if(!ST.line||!ink||!ink.getAttribute('d'))return;var LEN=ink.getTotalLength();if(!LEN)return;
@@ -1117,8 +1214,8 @@ function buildLine(){var svg=site.querySelector('#way'),ink=svg&&svg.querySelect
 window.__hmLine=buildLine;
 
 /* ---------- apply ---------- */
-function apply(){['script','tex','chip','rule','edge','line','btn','ava'].forEach(function(k){if(ST[k])site.dataset[k]=ST[k];else delete site.dataset[k]});
-  buildChips();buildBtn();buildAva();buildRules();buildEdges();buildLine();syncUI();writeHash();noteA()}
+function apply(){['script','tex','chip','rule','edge','line','btn','ava','kf','kff','kfm','kfr'].forEach(function(k){if(ST[k])site.dataset[k]=ST[k];else delete site.dataset[k]});
+  buildChips();buildBtn();buildAva();buildRules();buildEdges();buildLine();buildStage();syncUI();writeHash();noteA()}
 var rsT=0,lastW=0;
 addEventListener('resize',function(){if(innerWidth===lastW)return;lastW=innerWidth;clearTimeout(rsT);rsT=setTimeout(function(){buildChips();buildBtn();buildAva();buildRules();buildEdges()},120)});
 /* the filter rebuilds nothing, but fonts landing late change every width */
@@ -1133,19 +1230,22 @@ var code=mk('span',{'class':'code'}),inner=mk('div',{'class':'box'}),rowD=mk('di
 (function(){var l=mk('span',{'class':'lab'});l.textContent='Direction';rowD.appendChild(l);
   Object.keys(DIR).forEach(function(d){var b=mk('button',{type:'button','data-d':d});b.textContent=DIR[d].name;b.addEventListener('click',function(){var s=DIR[d].set;for(var k in s)ST[k]=s[k];apply()});rowD.appendChild(b)});
   var tg=mk('button',{type:'button','class':'tg','aria-expanded':'false'});tg.textContent='Mix';tg.addEventListener('click',function(){var on=box.classList.toggle('open');tg.setAttribute('aria-expanded',on)});var top=mk('div',{'class':'top'});top.appendChild(rowD);top.appendChild(tg);
-  Object.keys(OPT).forEach(function(k){var row=mk('div',{'class':'row'}),l2=mk('span',{'class':'lab'});l2.textContent=LAB[k];row.appendChild(l2);
-    OPT[k].forEach(function(o){var b=mk('button',{type:'button','data-k':k,'data-v':o[0]});b.textContent=o[1];b.addEventListener('click',function(){ST[k]=o[0];apply()});row.appendChild(b)});mix.appendChild(row)});
+  Object.keys(OPT).forEach(function(k){var row=mk('div',{'class':k.slice(0,2)==='kf'?'row kr':'row'}),l2=mk('span',{'class':'lab'});l2.textContent=LAB[k];row.appendChild(l2);
+    OPT[k].forEach(function(o){var b=mk('button',{type:'button','data-k':k,'data-v':o[0]});b.textContent=o[1];b.addEventListener('click',function(){ST[k]=o[0];apply();if(k.slice(0,2)==='kf')replay()});row.appendChild(b)});mix.appendChild(row)});
+  mix.insertBefore(stg,mix.firstChild);
   var pk=mk('div',{'class':'row pk'}),pl=mk('span',{'class':'lab'}),cp=mk('button',{type:'button','class':'cp'});pl.textContent='Picks';cp.textContent='Copy';
   cp.addEventListener('click',function(){var t=picks(),done=function(){cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy'},1400)},sel=function(){var r=document.createRange();r.selectNodeContents(code);var g=getSelection();g.removeAllRanges();g.addRange(r);cp.textContent='Selected'};
     try{navigator.clipboard.writeText(t).then(done,sel)}catch(e){sel()}});
-  pk.appendChild(pl);pk.appendChild(code);pk.appendChild(cp);
+  var mn=mk('button',{type:'button','class':'mn'});mn.textContent='Hide';mn.addEventListener('click',function(){mn.textContent=box.classList.toggle('min')?'Options':'Hide'});
+  pk.appendChild(pl);pk.appendChild(code);pk.appendChild(cp);pk.appendChild(mn);
   inner.appendChild(top);inner.appendChild(mix);inner.appendChild(pk);inner.appendChild(note);box.appendChild(inner)})();
 function picks(){var d=dirOf(),c={script:ST.script?'1'+ST.script:'',tex:ST.tex?'2'+'ABC'[ST.tex-1]:'',chip:ST.chip?'3'+ST.chip:'',rule:ST.rule?'4'+ST.rule:'',edge:ST.edge?'4'+{A:'D',B:'E',C:'F'}[ST.edge]:'',line:ST.line?'6'+{M:'A',N:'B',O:'C'}[ST.line]:'',btn:ST.btn?'7'+ST.btn:'',ava:ST.ava?'8'+ST.ava:''},a=[];
-  for(var k in c)if(c[k])a.push(c[k]);
+  if(ONLY)return 'Keys: '+kfCode();
+  for(var k in c)if(c[k])a.push(c[k]);if(ST.kf+ST.kff+ST.kfm+ST.kfr!=='AAAA')a.push(kfCode());
   if(d===''&&!ST.btn&&!ST.ava)return 'Live, no hand-made layer';if(d==='')d=null;return (d?'Direction '+d+': ':'Mix: ')+(a.join(' ')||'nothing on')}
 function syncUI(){var d=dirOf();code.textContent=picks();$$('button[data-d]',box).forEach(function(b){b.setAttribute('aria-pressed',b.dataset.d===d)});$$('button[data-k]',box).forEach(function(b){b.setAttribute('aria-pressed',ST[b.dataset.k]===b.dataset.v)});box.classList.toggle('hide',!UI)}
 function noteA(){var miss=ST.script==='A'&&document.fonts&&!document.fonts.check('40px "Imogen Agnes Local"');note.classList.toggle('on',!!miss);if(miss)note.textContent='Imogen Agnes only shows on a computer that has the font installed. Here you are seeing Kolker Brush in its place; the stills show the real thing.'}
-readHash();if(!location.hash){var s0={script:'B',tex:'3',chip:'D',rule:'A',edge:'B',line:'O',btn:'C',ava:'A'};for(var k0 in s0)ST[k0]=s0[k0]}document.body.appendChild(box);if(location.hash.indexOf('script=')>-1||location.hash.indexOf('tex=')>-1)box.classList.add('open');apply();
+readHash();if(!location.hash){var s0={script:'B',tex:'3',chip:'D',rule:'A',edge:'B',line:'O',btn:'C',ava:'A'};for(var k0 in s0)ST[k0]=s0[k0]}document.body.appendChild(box);if(ONLY)box.classList.add('kfonly');if(location.hash.indexOf('script=')>-1||location.hash.indexOf('tex=')>-1)box.classList.add('open');apply();
 window.__hm={state:ST,apply:apply,set:function(o){for(var k in o)ST[k]=o[k];apply()}};
 })();
 
